@@ -1,3 +1,5 @@
+<p align="center"><img src="hb-classic-banner.svg" alt="Lake Ontario BASIC — A satirical BASIC-inspired language; Honey Badger Universe" width="960"></p>
+
 # Lake Ontario BASIC 1.3.0
 
 **Lake Ontario BASIC** is a whimsical, and satirical programming language built in the spirit of classic BASIC — infused with politeness, progressive values, and a **fearless Honey Badger attitude** that takes zero shit from MAGA spin, GOP propaganda, or oligarch intimidation.
