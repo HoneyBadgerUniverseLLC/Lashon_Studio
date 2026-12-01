@@ -92,5 +92,5 @@ The GUI IDE maintains a live graphics canvas while your script executes. If you 
 
 The IDE shell (editor widget, themes, menus, dialogs) is adapted from
 [Time Warp Classic](https://github.com/James-HoneyBadger/Time_Warp_Classic)
-by Honey Badger Universe, reworked here to run Lake Ontario BASIC only.
+by Honey Badger Universe LLC, reworked here to run Lake Ontario BASIC only.
 

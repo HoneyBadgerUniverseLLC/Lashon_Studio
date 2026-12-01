@@ -267,6 +267,6 @@ def show_about(parent):
         f"{sep}\n"
         "IDE shell adapted from Time Warp Classic\n"
         "(github.com/James-HoneyBadger/Time_Warp_Classic)\n"
-        "Copyright \u00a9 2025\u20132026 Honey Badger Universe"
+        "Copyright \u00a9 2025\u20132026 Honey Badger Universe LLC"
     )
     messagebox.showinfo("About Lake Ontario BASIC", about_text)

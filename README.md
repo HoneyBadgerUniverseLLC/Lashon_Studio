@@ -1,4 +1,4 @@
-<p align="center"><img src="hb-classic-banner.svg" alt="Lake Ontario BASIC — A satirical BASIC-inspired language; Honey Badger Universe" width="960"></p>
+<p align="center"><img src="hb-classic-banner.svg" alt="Lake Ontario BASIC — A satirical BASIC-inspired language; Honey Badger Universe LLC" width="960"></p>
 
 # Lake Ontario BASIC 1.3.0
 
