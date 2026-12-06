@@ -365,3 +365,5 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, an
 ## License
 
 This project is released under the MIT License. See [LICENSE](LICENSE).
+
+Part of the [Honey Badger Universe workshop](https://github.com/James-HoneyBadger/James-HoneyBadger#philosophy--open-source-commitment). Built for curiosity; shared for anyone interested.
