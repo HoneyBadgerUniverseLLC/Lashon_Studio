@@ -2,6 +2,8 @@
 
 # Lake Ontario BASIC 1.3.0
 
+This language is maintained in the [Lashon Studio language workshop](../README.md). Its standalone package and interpreter are preserved.
+
 *Honey Badger Universe LLC*
 
 **Lake Ontario BASIC** is a whimsical, and satirical programming language built in the spirit of classic BASIC — infused with politeness, progressive values, and a **fearless Honey Badger attitude** that takes zero shit from MAGA spin, GOP propaganda, or oligarch intimidation.

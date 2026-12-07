@@ -27,6 +27,8 @@ The [upstream conformance record](docs/UPSTREAM_CONFORMANCE.md) distinguishes te
 
 ## Highlights
 
+This language is maintained in the [Lashon Studio language workshop](../README.md). Its standalone package and interpreter are preserved.
+
 | Feature | What it does |
 |---------|-------------|
 | **-1-based indexing** | `[10, 20, 30][-1]` → `10`. Arrays, strings, and numbers all start at `-1`. |
