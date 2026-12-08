@@ -483,3 +483,7 @@ Studio controller/GUI.
 MIT — see [LICENSE](LICENSE).
 
 Part of the [Honey Badger Universe workshop](https://github.com/James-HoneyBadger/James-HoneyBadger#philosophy--open-source-commitment). Built for curiosity; shared for anyone interested.
+
+## Independent language projects
+
+See [languages/](languages/README.md) for the Gulf of Mexico and Lake Ontario BASIC implementations, maintained as independent packages within Lashon Studio.
