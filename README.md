@@ -17,6 +17,7 @@ Lashon is a full-stack programming language construction framework. Define a PEG
 
 ## Table of Contents
 
+- [Language Workshop](#language-workshop)
 - [Pipeline Overview](#pipeline-overview)
 - [Feature Highlights](#feature-highlights)
 - [Quick Start](#quick-start)
@@ -32,6 +33,24 @@ Lashon is a full-stack programming language construction framework. Define a PEG
 - [Testing](#testing)
 - [Requirements](#requirements)
 - [License](#license)
+
+---
+
+## Language Workshop
+
+Lashon Studio is the shared source home for the language construction framework
+and the following independently runnable language projects.
+
+| Project | Purpose |
+| --- | --- |
+| [Gulf of Mexico](languages/gulf-of-mexico/README.md) | DreamBerd-inspired esoteric language, interpreter and optional Qt IDE. |
+| [Lake Ontario BASIC](languages/lake-ontario/README.md) | BASIC-inspired language, interpreter and Tk IDE. |
+
+The existing [Aurora](projects/aurora/README.md), [BASIC](projects/basic/README.md)
+and [Logo](projects/logo/README.md) reference projects continue to use the
+Lashon engine. The imported languages retain their own interpreters, package
+names, licenses and tests. See [language workshop setup](languages/README.md)
+for installation and the Studio Languages menu. Time Warp is a separate project.
 
 ---
 

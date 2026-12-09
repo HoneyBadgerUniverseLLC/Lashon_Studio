@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import sys
 import tkinter as tk
 from datetime import datetime
@@ -358,6 +359,16 @@ class LashonIDE(tk.Tk):
                                 command=self._load_sample_project)
         menubar.add_cascade(label="Samples", menu=sample_menu)
 
+        languages_menu = self._menu(menubar)
+        for name, module in (
+            ("Gulf of Mexico IDE", "gulfofmexico.ide.app"),
+            ("Lake Ontario BASIC IDE", "lake_ontario_ide.gui"),
+        ):
+            languages_menu.add_command(
+                label=name, command=lambda target=module: self._launch_language(target),
+            )
+        menubar.add_cascade(label="Languages", menu=languages_menu)
+
         help_menu = self._menu(menubar)
         help_menu.add_command(label="Keyboard Shortcuts", accelerator="F1",
                               command=self._show_shortcuts)
@@ -371,6 +382,7 @@ class LashonIDE(tk.Tk):
             ("Run", run_menu),
             ("View", view_menu),
             ("Samples", sample_menu),
+            ("Languages", languages_menu),
             ("Help", help_menu),
         ]
         self._menubar_cascade = menubar
@@ -1360,6 +1372,16 @@ class LashonIDE(tk.Tk):
             self._log(f"Could not create project: {error}", "error")
             return
         self._load_project(project.root)
+
+    def _launch_language(self, module: str) -> None:
+        """Start an optional language IDE without blocking the workbench."""
+        from lashon.ide.language_workshop import language_command
+
+        try:
+            command = language_command(module)
+            subprocess.Popen(command)
+        except (ImportError, OSError, ValueError) as error:
+            messagebox.showerror("Language unavailable", str(error), parent=self)
 
     def _open_project(self) -> None:
         directory = filedialog.askdirectory(
