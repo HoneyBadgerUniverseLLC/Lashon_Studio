@@ -1,0 +1,26 @@
+# Include additional files in the distribution
+include README.md
+include LICENSE
+include CODE_OF_CONDUCT.md
+
+# Include documentation
+recursive-include docs *.md
+
+# Include example programs
+recursive-include examples *.gom
+
+# Include helper scripts
+include run_cli.sh
+include run_ide.sh
+
+# Exclude test files and build artifacts
+exclude .gitignore
+recursive-exclude tests *
+recursive-exclude .git *
+recursive-exclude __pycache__ *
+recursive-exclude *.egg-info *
+recursive-exclude build *
+recursive-exclude dist *
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude .DS_Store

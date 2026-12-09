@@ -90,7 +90,7 @@ def test_menubar_is_an_in_window_menubar(app):
     labels = [child.cget("text") for child in app._menubar.winfo_children()
               if child.winfo_class() == "Label"
               and child.cget("text") != f"v{__version__}"]
-    assert labels == ["File", "Edit", "Run", "View", "Samples", "Help"]
+    assert labels == ["File", "Edit", "Run", "View", "Samples", "Languages", "Help"]
 
 
 def test_clicking_a_menu_title_posts_its_menu(app, monkeypatch):

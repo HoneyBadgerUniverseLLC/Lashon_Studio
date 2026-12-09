@@ -1,0 +1,164 @@
+name: Release (Fallback - no external actions)
+
+# Manual-only: a `v*` tag must have exactly one publication path (release.yml).
+# Use this workflow only when the third-party actions in release.yml are
+# unavailable, passing the tag explicitly.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g., v0.1.4)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build and Release (Fallback)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve tag name
+        id: resolve_tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG_NAME="${{ github.event.inputs.tag }}"
+          else
+            TAG_NAME="${{ github.ref_name }}"
+          fi
+          echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Resolved TAG_NAME=${TAG_NAME}"
+
+      - name: Clone repository at tag (manual git)
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          echo "Cloning ${REPO}"
+          git clone --no-checkout "$REPO_URL" repo
+          cd repo
+          git fetch --tags --force
+          git checkout "refs/tags/${{ steps.resolve_tag.outputs.tag_name }}"
+          git rev-parse --short HEAD
+
+      - name: Ensure Python and build tools are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version || true
+          python3 -m pip install --upgrade pip
+          python3 -m pip install build twine
+
+      - name: Ensure GitHub CLI (gh) is available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v gh >/dev/null 2>&1; then
+            echo "gh not found; installing via apt"
+            sudo apt-get update -y
+            sudo apt-get install -y gh
+          fi
+          gh --version
+
+      - name: Verify version agreement
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${{ steps.resolve_tag.outputs.tag_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          PKG_VERSION="$(python3 -c 'import tomllib,pathlib;print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["tool"]["poetry"]["version"])')"
+          UI_VERSION="$(grep -oE '_FALLBACK_VERSION = "[^"]+"' gulfofmexico/ui.py | head -1 | cut -d'"' -f2)"
+          echo "tag=${TAG_VERSION} pyproject=${PKG_VERSION} ui.py=${UI_VERSION}"
+          for candidate in "${PKG_VERSION}" "${UI_VERSION}"; do
+            if [ "${candidate}" != "${TAG_VERSION}" ]; then
+              echo "::error::version mismatch: tag is ${TAG_VERSION} but ${candidate} was found"
+              exit 1
+            fi
+          done
+
+      - name: Build package
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          python3 -m build
+          ls -l dist
+
+      - name: Validate packaged artifacts
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          python3 -m twine check dist/*
+          TAG_VERSION="${{ steps.resolve_tag.outputs.tag_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          shopt -s nullglob
+          for artifact in dist/*; do
+            case "${artifact}" in
+              *"gulfofmexico-${TAG_VERSION}-"*|*"gulfofmexico-${TAG_VERSION}.tar.gz") ;;
+              *)
+                echo "::error::artifact ${artifact} does not carry version ${TAG_VERSION}"
+                exit 1
+                ;;
+            esac
+          done
+
+      - name: Extract release notes
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${{ steps.resolve_tag.outputs.tag_name }}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          awk -v ver="v${TAG_VERSION}" '
+            $0 ~ "^# " ver "([^0-9]|$)" {found=1}
+            found && /^# v[0-9]/ && $0 !~ "^# " ver "([^0-9]|$)" {exit}
+            found {print}
+          ' docs/CHANGELOG.md > release_notes.md || true
+          if [ ! -s release_notes.md ]; then
+            echo "::warning::no changelog section for ${TAG_VERSION}; falling back to the full changelog"
+            cp docs/CHANGELOG.md release_notes.md
+          fi
+          echo "release notes: $(wc -l < release_notes.md) lines"
+
+      - name: Create GitHub Release via gh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        working-directory: repo
+        run: |
+          set -euo pipefail
+          TAG_NAME="${{ steps.resolve_tag.outputs.tag_name }}"
+          # Create release if it doesn't exist, else upload assets
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            echo "Release ${TAG_NAME} exists; uploading assets"
+            gh release upload "${TAG_NAME}" dist/* --clobber
+          else
+            echo "Creating release ${TAG_NAME}"
+            gh release create "${TAG_NAME}" dist/* \
+              --title "GulfOfMexico ${TAG_NAME}" \
+              --notes-file release_notes.md
+          fi
+
+      - name: Publish to PyPI (optional)
+        if: vars.ENABLE_PYPI_PUBLISH == 'true'
+        shell: bash
+        working-directory: repo
+        env:
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Use token auth; __token__ username is required for API tokens
+          python3 -m twine upload -u __token__ -p "$PYPI_API_TOKEN" dist/*
