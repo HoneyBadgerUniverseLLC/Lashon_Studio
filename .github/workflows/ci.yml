@@ -82,7 +82,33 @@ jobs:
       - name: Install
         run: python -m pip install --upgrade pip && pip install -e ".[dev]"
       - name: Test (excluding Tk GUI)
-        run: python -m pytest -q -k "not studio_gui"
+        run: python -m pytest -q --ignore=tests/test_studio_gui.py --ignore=tests/test_studio_ui.py
+
+  tk-gui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run both desktop GUI suites with a real virtual display
+        run: |
+          xvfb-run -a python -m pytest -q tests/test_studio_gui.py tests/test_studio_ui.py --junitxml=tk-results.xml
+          python - <<PYTEST
+          import xml.etree.ElementTree as ET
+          results = ET.parse("tk-results.xml").getroot()
+          cases = list(results.iter("testcase"))
+          assert cases, "No Tk GUI tests executed"
+          assert not any(c.find("skipped") is not None for c in cases), "Tk GUI test skipped"
+          print(f"{len(cases)} Tk GUI tests executed")
+          PYTEST
 
   package:
     runs-on: ubuntu-latest
