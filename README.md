@@ -15,3 +15,5 @@ pip install -e .
 ## Language workshop
 
 [Gulf of Mexico](languages/gulf-of-mexico/README.md) and [Lake Ontario BASIC](languages/lake-ontario/README.md) retain their independent interpreters, packages and MIT licenses. See the [language workshop setup](languages/README.md).
+
+Maintained by Honey Badger Universe LLC. Existing copyright, license grants and third-party notices remain in effect.
