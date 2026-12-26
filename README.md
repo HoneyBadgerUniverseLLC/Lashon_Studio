@@ -2,6 +2,8 @@
 
 # Lashon Studio
 
+[Project Wiki](https://github.com/HoneyBadgerUniverseLLC/Lashon_Studio/wiki)
+
 A Python toolkit for building programming languages. Define a grammar, parse source code, and generate Python, C, WebAssembly or LLVM IR. Includes an editor, debugger and language development tools.
 
 ```sh
