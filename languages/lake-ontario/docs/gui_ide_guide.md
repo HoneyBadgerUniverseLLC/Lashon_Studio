@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Lake Ontario BASIC GUI IDE is built on the [Time Warp Classic](https://github.com/James-HoneyBadger/Time_Warp_Classic)
+The Lake Ontario BASIC GUI IDE is built on the [Time Warp Classic](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic)
 IDE shell, rewired to run the Lake Ontario BASIC interpreter exclusively. It includes:
 
 - syntax-highlighted code editor with line numbers (via Pygments, with a plain-text fallback)
@@ -91,6 +91,6 @@ The GUI IDE maintains a live graphics canvas while your script executes. If you 
 ## Acknowledgment
 
 The IDE shell (editor widget, themes, menus, dialogs) is adapted from
-[Time Warp Classic](https://github.com/James-HoneyBadger/Time_Warp_Classic)
+[Time Warp Classic](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic)
 by Honey Badger Universe LLC, reworked here to run Lake Ontario BASIC only.
 

@@ -3,7 +3,7 @@ Menu construction for the Lake Ontario BASIC IDE.
 
 Builds the full menu bar: File, Edit, Program, Debug, Preferences, About.
 Adapted from Time Warp Classic's ``gui/menus.py``
-(https://github.com/James-HoneyBadger/Time_Warp_Classic).
+(https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic).
 """
 
 import tkinter as tk

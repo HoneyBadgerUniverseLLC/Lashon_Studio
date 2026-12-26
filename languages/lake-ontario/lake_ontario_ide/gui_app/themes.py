@@ -2,7 +2,7 @@
 Theme definitions and font sizing for the Lake Ontario BASIC IDE.
 
 Ported from Time Warp Classic's ``gui/themes.py``
-(https://github.com/James-HoneyBadger/Time_Warp_Classic).
+(https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic).
 Each theme is a dictionary mapping widget roles to color values.
 """
 
