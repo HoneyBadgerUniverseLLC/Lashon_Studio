@@ -1,57 +1,119 @@
-name: Release
+name: Artifact v8 qualification (no publish)
 
 on:
   push:
-    tags: ["v*"]
-  workflow_dispatch:
+    branches: [qualification-download-artifact-v8-20261226]
 
+# Deliberately no publish jobs, release tags, environments, OIDC or write permissions.
 permissions:
   contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      manifest: ${{ steps.manifest.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build distributions
+      - name: Build distributions exactly as in release workflow
         run: |
           python -m pip install --upgrade pip build twine
           python -m build
           python -m twine check dist/*
+      - name: Record independent upstream file inventory and SHA-256
+        id: manifest
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          files = sorted(Path("dist").iterdir())
+          assert len(files) == 2 and all(p.is_file() and not p.is_symlink() for p in files)
+          assert sum(p.name.endswith(".whl") for p in files) == 1
+          assert sum(p.name.endswith(".tar.gz") for p in files) == 1
+          manifest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+          print(json.dumps(manifest, sort_keys=True, indent=2))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("sha256=" + json.dumps(manifest, sort_keys=True), file=out)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+          retention-days: 3
 
-  publish:
+  qualify:
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: dist
-          path: dist/
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-
-  github-release:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        destination: [v4-control, v8-pypi, v8-github-release]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v8
+        if: matrix.destination == 'v8-github-release'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download v4 comparison
+        if: matrix.destination == 'v4-control'
+        uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
-      - name: Attach distributions to the release
+      - name: Download v8 candidate
+        if: matrix.destination != 'v4-control'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+          digest-mismatch: error
+          skip-decompress: false
+      - name: Verify exact inventory and SHA-256 from the same build; exercise failure cases
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/* --generate-notes
+          EXPECTED_MANIFEST: ${{ needs.build.outputs.manifest }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, shutil, tempfile
+          from pathlib import Path
+          expected = json.loads(os.environ["EXPECTED_MANIFEST"])
+          assert len(expected) == 2
+          def verify(folder):
+              entries = sorted(folder.iterdir())
+              if any(not p.is_file() or p.is_symlink() for p in entries):
+                  raise ValueError("Unexpected directory or symlink")
+              actual = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in entries}
+              if actual != expected:
+                  raise ValueError("File inventory or SHA-256 mismatch")
+              return actual
+          print("Verified:", json.dumps(verify(Path("dist")), sort_keys=True))
+          def must_reject(case, mutate):
+              with tempfile.TemporaryDirectory() as tmp:
+                  folder = Path(tmp) / "dist"
+                  shutil.copytree("dist", folder)
+                  mutate(folder)
+                  try:
+                      verify(folder)
+                  except ValueError as exc:
+                      print(f"PASS: {case} rejected: {exc}")
+                  else:
+                      raise SystemExit(f"FAIL: {case} accepted")
+          sample = next(iter(expected))
+          must_reject("modified bytes", lambda d: (d / sample).write_bytes((d / sample).read_bytes() + b"tampered"))
+          must_reject("missing file", lambda d: (d / sample).unlink())
+          must_reject("unexpected file", lambda d: (d / "unexpected.txt").write_text("unexpected"))
+          PY
+      - name: Recheck downloaded distribution metadata
+        run: |
+          python -m pip install twine
+          python -m twine check dist/*
