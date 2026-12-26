@@ -2,6 +2,10 @@
 
 # Lashon Studio
 
+<!-- hbu-portfolio-badges -->
+[![Ci](https://github.com/HoneyBadgerUniverseLLC/Lashon_Studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HoneyBadgerUniverseLLC/Lashon_Studio/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/HoneyBadgerUniverseLLC/Lashon_Studio?include_prereleases)](https://github.com/HoneyBadgerUniverseLLC/Lashon_Studio/releases) [![License](https://img.shields.io/github/license/HoneyBadgerUniverseLLC/Lashon_Studio)](https://github.com/HoneyBadgerUniverseLLC/Lashon_Studio/blob/main/LICENSE)
+<!-- /hbu-portfolio-badges -->
+
 [Project Wiki](https://github.com/HoneyBadgerUniverseLLC/Lashon_Studio/wiki)
 
 A Python toolkit for building programming languages. Define a grammar, parse source code, and generate Python, C, WebAssembly or LLVM IR. Includes an editor, debugger and language development tools.
