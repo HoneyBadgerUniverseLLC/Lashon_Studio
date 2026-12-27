@@ -1,5 +1,9 @@
 # Contributing to Lashon
 
+## Contribution target
+
+Open an issue first to agree on a contribution branch. If an existing development or maintenance branch is appropriate, branch from it and target it in your pull request; otherwise the maintainer will confirm the base. Do not assume the default branch is the right target. Do not target a stable release branch without maintainer agreement. The stable `main` branch requires pull requests for everyone, including the maintainer; force pushes and deletion are blocked. Existing CI and review requirements apply. Releases and golden versions remain maintainer decisions. For common guidance, see the [shared contribution policy](https://github.com/HoneyBadgerUniverseLLC/.github/blob/main/CONTRIBUTING.md).
+
 Thanks for helping. This guide covers environment setup, standards, and the
 review checklist. For architecture and API context, see
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
@@ -83,23 +87,22 @@ python -m pytest tests/ --cov=src/lashon --cov-report=term-missing
 
 ## Branch protection and CI gates
 
-`main` is protected by two repository rulesets, because they need different
-bypass rules:
+`main` is protected by two repository rulesets; neither has a bypass:
 
 | Ruleset | Rules | Bypass |
 |---|---|---|
 | `protect-main-destructive` | block deletion, block force pushes (`non_fast_forward`) | **none** — binds everyone, including maintainers |
-| `protect-main-checks` | 10 required status checks (strict), pull requests must resolve review threads | repository admins |
+| `protect-main-checks` | 10 required status checks (strict), pull requests must resolve review threads | **none** — binds everyone, including maintainers |
 
-That arrangement is deliberate: force-pushing or deleting `main` is never
-allowed, while maintainers can still land a change directly. Contributors
-should open a pull request:
+Force-pushing or deleting `main` is never allowed. Everyone, including the
+maintainer, uses a pull request and preserves the required checks. Confirm
+the contribution target before opening a pull request:
 
 ```bash
-git switch -c feat/my-change
+git switch -c feat/my-change origin/CONFIRMED-BRANCH
 # ... commits ...
-gh pr create --fill
-gh pr merge --auto --squash      # lands once every required check is green
+gh pr create --fill --base CONFIRMED-BRANCH
+# The maintainer merges after review and required checks.
 ```
 
 The Rust workspace is part of CI (`cargo test --workspace`), so a change to
