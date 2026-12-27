@@ -3,7 +3,7 @@ Dialog windows for the Lake Ontario BASIC IDE.
 
 Find, Replace, Validation, and About dialogs. Ported from Time Warp
 Classic's ``gui/dialogs.py``
-(https://github.com/James-HoneyBadger/Time_Warp_Classic).
+(https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic).
 """
 
 import tkinter as tk
@@ -266,7 +266,7 @@ def show_about(parent):
         "  \u2022 Find & replace, script validation\n\n"
         f"{sep}\n"
         "IDE shell adapted from Time Warp Classic\n"
-        "(github.com/James-HoneyBadger/Time_Warp_Classic)\n"
+        "(github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic)\n"
         "Copyright \u00a9 2025\u20132026 Honey Badger Universe LLC"
     )
     messagebox.showinfo("About Lake Ontario BASIC", about_text)

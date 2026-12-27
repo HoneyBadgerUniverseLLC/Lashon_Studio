@@ -4,7 +4,7 @@ Syntax Highlighting and Line Numbers for the Lake Ontario BASIC IDE
 ====================================================================
 
 Ported from Time Warp Classic's ``core/features/syntax_highlighting.py``
-(https://github.com/James-HoneyBadger/Time_Warp_Classic). Provides syntax
+(https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic). Provides syntax
 highlighting and line number display for the code editor. Uses pygments
 for syntax highlighting and custom tkinter widgets for line numbers.
 """

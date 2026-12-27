@@ -9,7 +9,7 @@ editor / output / graphics layout, and delegates actions to the
 
 This IDE shell (layout, themes, syntax-highlighting editor, find/replace,
 menu structure) is adapted from Time Warp Classic
-(https://github.com/James-HoneyBadger/Time_Warp_Classic), rewired here to
+(https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic), rewired here to
 run the Lake Ontario BASIC language exclusively.
 """
 
