@@ -12,4 +12,4 @@ path = "src/main.rs"
 
 [dependencies]
 lashon-core = { path = "../lashon-core", default-features = false }
-serde_json = "1"
+serde_json = "1.0.157"
