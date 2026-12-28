@@ -117,7 +117,7 @@ pip install -e ".[all]"
 |-------|---------|---------|
 | `ide` | PySide6 (≥6.6) | Graphical IDE with 7 themes, movable panels, settings dialog, and syntax highlighting |
 | `input` | pynput (≥1.7.7) | Keyboard input support |
-| `graphics` | Pillow (≥13.0) | Image processing |
+| `graphics` | None | Compatibility alias; no additional dependency |
 | `yaml` | PyYAML (≥6.0) | YAML configuration files |
 | `globals` | PyGithub (≥2.5) | GitHub-based public variable sharing |
 

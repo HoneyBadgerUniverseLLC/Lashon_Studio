@@ -435,7 +435,7 @@ pip install gulfofmexico[all]       # All optional extras
 |-------|---------|---------|
 | `ide` | PySide6 | Graphical IDE with 7 themes, movable panels, settings dialog, and syntax highlighting |
 | `input` | pynput | Keyboard input support |
-| `graphics` | Pillow | Image processing |
+| `graphics` | None | Compatibility alias; no additional dependency |
 | `yaml` | PyYAML | YAML configuration files |
 | `globals` | PyGithub | GitHub-based public variable sharing |
 
